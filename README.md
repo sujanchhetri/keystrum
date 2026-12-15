@@ -5,13 +5,23 @@
 Keys ride down a glowing note highway, one lane per finger, and you strike each one as it crosses the line.</p>
 
 <p align="center">
-  <a href="https://sujanchhetri.github.io/keystrum/">▶ Play in your browser</a> ·
-  <a href="https://github.com/sujanchhetri/keystrum/releases/latest">⬇ Download for Windows / macOS / Linux</a>
+  <a href="https://sujanchhetri.itch.io/keystrum"><img src="https://img.shields.io/badge/Play%20on-itch.io-fa5c5c?style=for-the-badge&logo=itchdotio&logoColor=white" alt="Play on itch.io"></a>
+  <a href="https://github.com/sujanchhetri/keystrum/releases/latest"><img src="https://img.shields.io/github/v/release/sujanchhetri/keystrum?style=for-the-badge&label=Download&color=29c5f6" alt="Download"></a>
+</p>
+
+<p align="center">
+  <a href="https://sujanchhetri.itch.io/keystrum"><b>▶ Play free on itch.io</b></a> ·
+  <a href="https://sujanchhetri.github.io/keystrum/">Play on GitHub Pages</a> ·
+  <a href="https://github.com/sujanchhetri/keystrum/releases/latest">Download for Windows / macOS / Linux</a>
 </p>
 
 ---
 
 Inspired by classic touch-typing tutors like Typeshala, rebuilt with the feel of Guitar Hero: timing judgements, streaks, multipliers and star power — so practice feels like a set, not a chore.
+
+## On itch.io
+
+KeyStrum is free on **[sujanchhetri.itch.io/keystrum](https://sujanchhetri.itch.io/keystrum)**. Play right in the browser, or grab the Windows, macOS and Linux builds. It's pay-what-you-want: free to play, and a small tip helps fund new language packs. Comments and ratings on itch are the best way to tell me what to build next.
 
 ## Languages
 
@@ -54,9 +64,9 @@ Every language is one JSON file in [`web/packs/`](web/packs/). **Want your langu
 
 | Platform | How |
 |---|---|
-| Any browser | [GitHub Pages](https://sujanchhetri.github.io/keystrum/) |
+| Any browser | **[itch.io](https://sujanchhetri.itch.io/keystrum)** (also on [GitHub Pages](https://sujanchhetri.github.io/keystrum/)) |
 | Android / iPhone | Open the web version → *Add to Home Screen* (installs as an offline app) |
-| Windows / macOS / Linux | Native installers on the [Releases](https://github.com/sujanchhetri/keystrum/releases) page |
+| Windows / macOS / Linux | Download from [itch.io](https://sujanchhetri.itch.io/keystrum) (works with the itch app) or the [Releases](https://github.com/sujanchhetri/keystrum/releases) page |
 
 ## Tech
 
