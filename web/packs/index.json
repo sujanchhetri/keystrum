@@ -1,0 +1,13 @@
+{
+ "packs": [
+  "en-qwerty",
+  "en-dvorak",
+  "en-colemak",
+  "ne-traditional",
+  "ne-romanized",
+  "hi-inscript",
+  "es-es",
+  "fr-azerty",
+  "de-qwertz"
+ ]
+}

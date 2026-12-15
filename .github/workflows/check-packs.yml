@@ -1,0 +1,18 @@
+name: Check language packs
+
+# Every pack change is checked: valid keys, and every word and sentence must be typable
+on:
+  push:
+    paths: ['web/packs/**', 'web/core.js', 'tools/**']
+  pull_request:
+    paths: ['web/packs/**', 'web/core.js', 'tools/**']
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+      - run: node tools/check-packs.mjs

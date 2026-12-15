@@ -1,8 +1,8 @@
 <p align="center"><img src="app-icon.png" width="128" alt="KeyStrum icon"></p>
 
 <h1 align="center">KeyStrum</h1>
-<p align="center"><b>A typing tutor you play like a rhythm game.</b><br>
-Letters ride down a glowing note highway — one lane per finger — and you strike each key as it crosses the line.</p>
+<p align="center"><b>A typing tutor you play like a rhythm game — in your language.</b><br>
+Keys ride down a glowing note highway, one lane per finger, and you strike each one as it crosses the line.</p>
 
 <p align="center">
   <a href="https://sujanchhetri.github.io/keystrum/">▶ Play in your browser</a> ·
@@ -13,13 +13,29 @@ Letters ride down a glowing note highway — one lane per finger — and you str
 
 Inspired by classic touch-typing tutors like Typeshala, rebuilt with the feel of Guitar Hero: timing judgements, streaks, multipliers and star power — so practice feels like a set, not a chore.
 
+## Languages
+
+| Language | Layouts |
+|---|---|
+| English | QWERTY · Dvorak · Colemak |
+| नेपाली Nepali | Traditional (Typeshala layout) · Romanized |
+| हिन्दी Hindi | InScript |
+| Español Spanish | Spain |
+| Français French | AZERTY |
+| Deutsch German | QWERTZ |
+
+**No layout install needed.** KeyStrum reads which physical key you press, so you can learn Nepali Traditional or French AZERTY on an ordinary English keyboard.
+
+Every language is one JSON file in [`web/packs/`](web/packs/). **Want your language or layout? See [CONTRIBUTING.md](CONTRIBUTING.md).** Packs other than English were written without a native-speaker review, so word and sentence fixes are very welcome.
+
 ## Features
 
 - **Finger lanes** — 8 colour-coded lanes, one per finger, so correct finger placement becomes muscle memory. Space arrives as a full-width bar for your thumbs.
 - **Two modes**
   - **Flow** — notes keep a steady beat with a backing kick and hi-hat. Hits are graded *Perfect / Great / Good*.
   - **Learn** — the highway waits for each correct key. Great for beginners.
-- **Lessons** — Home row → G & H → Top row → Bottom row → All letters → Sentences → Numbers → your own pasted text.
+- **Lessons for every layout** — Home row → Top row → Bottom row → Shift layer → Number row → Common words → Sentences → your own pasted text. Built automatically from each language pack.
+- **Shift, conjuncts and accents** — Shift notes carry a ⇧ badge, Devanagari conjuncts like क्ष become a run of notes, and accents typed with dead keys (é = ´ then e) are taught as two-note combos.
 - **Four difficulties** — Easy (~14 WPM) to Expert (~52 WPM). On Hard and Expert, let the rock meter run dry and the crowd boos you off.
 - **Rhythm-game scoring** — streaks, ×2–×4 multipliers, star power (press **Enter**) for double points.
 - **Results** — WPM, accuracy, star rating, best streak, and the keys you missed most along with the finger that should press them.
@@ -30,7 +46,7 @@ Inspired by classic touch-typing tutors like Typeshala, rebuilt with the feel of
 
 | Key | Action |
 |---|---|
-| Any letter / number / punctuation | Strike the note |
+| The key shown on the note (hold Shift for ⇧ notes) | Strike the note |
 | `Enter` | Start from menu · fire star power in game |
 | `Esc` | Pause / resume |
 
@@ -44,13 +60,14 @@ Inspired by classic touch-typing tutors like Typeshala, rebuilt with the feel of
 
 ## Tech
 
-The game is a single dependency-free HTML5 Canvas + Web Audio page in [`web/`](web/).
+The game is dependency-free HTML5 Canvas + Web Audio in [`web/`](web/): `index.html` (game), `core.js` (keyboard positions, pack compiler, text tokenizer) and `packs/` (languages).
 Desktop apps are built with **[Tauri 2](https://tauri.app)** (Rust), which wraps the same page in the system's native webview — installers are about 2 MB instead of the ~100 MB an Electron app would be. Tauri 2 can also target Android and iOS from the same project.
 
 ```
-web/              The game (index.html), PWA manifest, service worker, icons
+web/              The game: index.html, core.js, packs/, PWA manifest, service worker, icons
+tools/            check-packs.mjs: validates every language pack
 src-tauri/        Tauri desktop/mobile shell (Rust)
-.github/workflows release.yml → installers on tag · pages.yml → web version
+.github/workflows release.yml → installers · pages.yml → web version · check-packs.yml → pack CI
 ```
 
 ### Run and build locally
@@ -63,12 +80,12 @@ npm run dev      # open the desktop app in development mode
 npm run build    # build installers into src-tauri/target/release/bundle/
 ```
 
-Or just open `web/index.html` in a browser.
+Or serve the web version: `npx serve web` (opening the file directly works, but only English loads without a server).
 
 ### Release a new version
 
 1. Bump `version` in `src-tauri/tauri.conf.json` (and `package.json`).
-2. `git tag v1.0.1 && git push --tags`
+2. Run **Actions → Release desktop apps → Run workflow** (or push a tag like `v1.1.0`).
 3. GitHub Actions builds every platform and attaches the installers to a new release.
 
 ### Mobile builds (optional)
