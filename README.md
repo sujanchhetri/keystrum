@@ -84,9 +84,8 @@ Or serve the web version: `npx serve web` (opening the file directly works, but 
 
 ### Release a new version
 
-1. Bump `version` in `src-tauri/tauri.conf.json` (and `package.json`).
-2. Run **Actions → Release desktop apps → Run workflow** (or push a tag like `v1.1.0`).
-3. GitHub Actions builds every platform and attaches the installers to a new release.
+1. Bump `version` in `src-tauri/tauri.conf.json` (and `package.json`, `src-tauri/Cargo.toml`).
+2. Push to `main`. That's it — GitHub Actions notices the new version, builds every platform and publishes a release with the installers. If the version is already released, it skips.
 
 ### Mobile builds (optional)
 

@@ -1,16 +1,44 @@
 name: Release desktop apps
 
-# Push a tag like v1.0.0 (or run manually) to build Windows, macOS and Linux installers
+# Builds Windows, macOS and Linux installers automatically whenever the version in
+# src-tauri/tauri.conf.json changes on main. Skips if that version is already released.
+# Pushing a tag like v1.2.0 or running it manually also works.
 on:
   push:
+    branches: [main]
     tags: ['v*']
+    paths:
+      - 'src-tauri/tauri.conf.json'
+      - '.github/workflows/release.yml'
   workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      exists: ${{ steps.v.outputs.exists }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: v
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=$(node -p "require('./src-tauri/tauri.conf.json').version")
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          if gh release view "v$VERSION" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "::notice::v$VERSION is already released — nothing to build. Bump the version to release."
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
   build:
+    needs: check
+    if: needs.check.outputs.exists != 'true'
     strategy:
       fail-fast: false
       matrix:
