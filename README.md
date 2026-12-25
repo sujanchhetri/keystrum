@@ -50,7 +50,8 @@ Every language is one JSON file in [`web/packs/`](web/packs/). **Want your langu
 - **Rhythm-game scoring** — streaks, ×2–×4 multipliers, star power (press **Enter**) for double points.
 - **Results** — WPM, accuracy, star rating, best streak, and the keys you missed most along with the finger that should press them.
 - **On-screen keyboard** that highlights the next key and works with touch.
-- Best scores and settings are saved locally. No account, no tracking.
+- Best scores and settings are saved locally. No account, no tracking ([privacy policy](https://sujanchhetri.github.io/keystrum/privacy.html)).
+- Fonts and language packs are bundled, so it works offline.
 
 ## Controls
 
@@ -66,6 +67,7 @@ Every language is one JSON file in [`web/packs/`](web/packs/). **Want your langu
 |---|---|
 | Any browser | **[itch.io](https://sujanchhetri.itch.io/keystrum)** (also on [GitHub Pages](https://sujanchhetri.github.io/keystrum/)) |
 | Android / iPhone | Open the web version → *Add to Home Screen* (installs as an offline app) |
+| Android | Coming to Google Play (closed testing). Build steps in [docs/PLAY_STORE.md](docs/PLAY_STORE.md) |
 | Windows / macOS / Linux | Download from [itch.io](https://sujanchhetri.itch.io/keystrum) (works with the itch app) or the [Releases](https://github.com/sujanchhetri/keystrum/releases) page |
 
 ## Tech

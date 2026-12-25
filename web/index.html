@@ -2,12 +2,21 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>KeyStrum</title>
 <meta name="claude:search" content="KeyStrum is a multi-language typing tutor built like a rhythm game: characters fall down a glowing note highway, colour-coded by finger, and you type each one as it crosses the strike line. It has language packs for English (QWERTY, Dvorak, Colemak), Nepali (Traditional and Romanized), Hindi InScript, Spanish, French and German, with lessons from the home row to sentences, Flow and Learn modes, combos, star power and a WPM report. It resembles Typeshala crossed with Guitar Hero.">
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#07060d"><link rel="icon" href="icon-192.png">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400;600;800&family=Noto+Sans+Devanagari:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* Fonts are bundled (SIL Open Font License) so the app works offline and makes no outside requests */
+@font-face{font-family:'Bungee';font-weight:400;font-style:normal;font-display:swap;src:url(fonts/bungee-latin-400-normal.woff2) format('woff2');}
+@font-face{font-family:'Rubik';font-weight:400;font-style:normal;font-display:swap;src:url(fonts/rubik-latin-400-normal.woff2) format('woff2');}
+@font-face{font-family:'Rubik';font-weight:600;font-style:normal;font-display:swap;src:url(fonts/rubik-latin-600-normal.woff2) format('woff2');}
+@font-face{font-family:'Rubik';font-weight:800;font-style:normal;font-display:swap;src:url(fonts/rubik-latin-800-normal.woff2) format('woff2');}
+@font-face{font-family:'Noto Sans Devanagari';font-weight:500;font-style:normal;font-display:swap;src:url(fonts/noto-sans-devanagari-devanagari-500-normal.woff2) format('woff2');unicode-range:U+0900-097F,U+1CD0-1CF9,U+200C-200D,U+20A8,U+20B9,U+25CC,U+A830-A839,U+A8E0-A8FF;}
+@font-face{font-family:'Noto Sans Devanagari';font-weight:700;font-style:normal;font-display:swap;src:url(fonts/noto-sans-devanagari-devanagari-700-normal.woff2) format('woff2');unicode-range:U+0900-097F,U+1CD0-1CF9,U+200C-200D,U+20A8,U+20B9,U+25CC,U+A830-A839,U+A8E0-A8FF;}
+@font-face{font-family:'Noto Sans Devanagari';font-weight:500;font-style:normal;font-display:swap;src:url(fonts/noto-sans-devanagari-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF;}
+@font-face{font-family:'Noto Sans Devanagari';font-weight:700;font-style:normal;font-display:swap;src:url(fonts/noto-sans-devanagari-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF;}
+</style>
 <style>
 :root{color-scheme:dark;--bg:#07060d;--panel:#15111f;--line:#2b2542;--ink:#f3f0ff;--mute:#9a93b8;--acc:#ff3d7f;--acc2:#29c5f6;--ff:Rubik,'Noto Sans Devanagari',system-ui,sans-serif}
 *{box-sizing:border-box;margin:0;padding:0;min-width:0}
@@ -20,7 +29,7 @@ button:focus-visible,textarea:focus-visible{outline:2px solid var(--acc2);outlin
 </head>
 <body>
 <style>
-#app{position:fixed;inset:0;display:flex;flex-direction:column}
+#app{position:fixed;inset:0;display:flex;flex-direction:column;padding:max(env(safe-area-inset-top),var(--sat,0px)) env(safe-area-inset-right) max(env(safe-area-inset-bottom),var(--sab,0px)) env(safe-area-inset-left)}
 #stage{position:relative;flex:1;min-height:0}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block}
 .hudbtn{position:absolute;top:10px;width:44px;height:44px;border-radius:12px;background:#ffffff14;font-weight:800;display:flex;align-items:center;justify-content:center}
@@ -160,6 +169,9 @@ const FALLBACK={id:'en-qwerty',language:'English',native:'English',layout:'QWERT
  keys:Object.fromEntries([...KS.US_N+KS.US_S].map(c=>[c,c])),
  words:'as ad add ask dad lad sad fall all has had hall half glad flag the be to of and in that have it for not on with he you do at this but his by from they we say her she or will my one would there what so up out if about who get go me when make can like time no just know take people into year your good some could them see other than then now look only come over think also back after use two how our work first well way even new want because any these give day most us'.split(' '),
  sentences:['The quick brown fox jumps over the lazy dog.','Practice a little every day.']};
+
+/* Android app (Tauri WebView): keep clear of the status and navigation bars if the WebView reports no insets */
+if(/Android/.test(navigator.userAgent)&&/; wv\)/.test(navigator.userAgent)){document.documentElement.style.setProperty('--sat','28px');document.documentElement.style.setProperty('--sab','20px')}
 
 /* ---------- storage ---------- */
 const store={get(k,d){try{const v=localStorage.getItem('keystrum:'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('keystrum:'+k,JSON.stringify(v))}catch(e){}}};
