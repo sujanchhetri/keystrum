@@ -76,13 +76,13 @@ KeyStrum is free and open source: github.com/sujanchhetri/keystrum
 
 **Category**: Game → **Educational** · Tags: Educational, Music, Puzzle (pick what Play offers)
 **Contact details**: your email (required), website `https://sujanchhetri.itch.io/keystrum`
-**Privacy policy**: `https://sujanchhetri.github.io/keystrum/privacy.html`
+**Privacy policy**: `https://sujan.najusdigital.com/keystrum/privacy.html`
 
 ## 4. App content (Policy → App content)
 
 | Section | Answer |
 |---|---|
-| Privacy policy | `https://sujanchhetri.github.io/keystrum/privacy.html` |
+| Privacy policy | `https://sujan.najusdigital.com/keystrum/privacy.html` |
 | Ads | **No**, the app does not contain ads |
 | App access | **All functionality is available without special access** |
 | Content rating | Fill in the IARC questionnaire: category **Game**. Answer **No** to violence, fear, sexuality, language, drugs, gambling, user interaction/chat, sharing location and digital purchases. Expected rating: Everyone / PEGI 3 |
