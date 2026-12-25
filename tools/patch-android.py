@@ -1,12 +1,16 @@
-"""Adds release signing to the Android project that `tauri android init` generates.
+"""Prepares the Android project that `tauri android init` generates.
 Run after init: python3 tools/patch-android.py
-Signing details come from src-tauri/gen/android/keystore.properties (written by CI from GitHub secrets)."""
-import re, sys
-p = 'src-tauri/gen/android/app/build.gradle.kts'
-s = open(p).read()
-if 'signingConfigs' in s:
-    print('already patched'); sys.exit(0)
-signing = '''    signingConfigs {
+
+1. Adds release signing. Details come from src-tauri/gen/android/keystore.properties,
+   which CI writes from GitHub secrets.
+2. Adds the AdMob App ID to the Android manifest, read from web/ads.js (the single source).
+Safe to run more than once."""
+import re
+
+GRADLE = 'src-tauri/gen/android/app/build.gradle.kts'
+MANIFEST = 'src-tauri/gen/android/app/src/main/AndroidManifest.xml'
+
+SIGNING = '''    signingConfigs {
         create("release") {
             val ksFile = rootProject.file("keystore.properties")
             val ks = Properties()
@@ -18,12 +22,34 @@ signing = '''    signingConfigs {
         }
     }
     buildTypes {'''
-assert s.count('    buildTypes {') == 1, 'unexpected template: buildTypes'
-s = s.replace('    buildTypes {', signing, 1)
-assert s.count('getByName("release") {') == 1, 'unexpected template: release block'
-s = s.replace('getByName("release") {', 'getByName("release") {\n            signingConfig = signingConfigs.getByName("release")', 1)
-# Google Play needs target API 36+ for new apps; the template targets 37. Never go below 36.
-m = re.search(r'targetSdk = (\d+)', s)
-assert m and int(m.group(1)) >= 36, f'targetSdk too low: {m.group(1) if m else None}'
-open(p, 'w').write(s)
-print('patched: release signing added, targetSdk', m.group(1))
+
+
+def patch_gradle():
+    s = open(GRADLE).read()
+    if 'signingConfigs' not in s:
+        assert s.count('    buildTypes {') == 1, 'unexpected template: buildTypes'
+        s = s.replace('    buildTypes {', SIGNING, 1)
+        assert s.count('getByName("release") {') == 1, 'unexpected template: release block'
+        s = s.replace('getByName("release") {',
+                      'getByName("release") {\n            signingConfig = signingConfigs.getByName("release")', 1)
+    # Google Play needs target API 36+ for new apps; the template targets 37. Never go below 36.
+    m = re.search(r'targetSdk = (\d+)', s)
+    assert m and int(m.group(1)) >= 36, f'targetSdk too low: {m.group(1) if m else None}'
+    open(GRADLE, 'w').write(s)
+    print('gradle: release signing ready, targetSdk', m.group(1))
+
+
+def patch_manifest():
+    app_id = re.search(r"androidAppId:\s*'(ca-app-pub-\d+~\d+)'", open('web/ads.js').read()).group(1)
+    mf = open(MANIFEST).read()
+    if 'com.google.android.gms.ads.APPLICATION_ID' not in mf:
+        assert mf.count('</application>') == 1, 'unexpected manifest'
+        mf = mf.replace('</application>',
+                        f'    <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="{app_id}" />\n    </application>')
+        open(MANIFEST, 'w').write(mf)
+    print('manifest: AdMob App ID', app_id)
+
+
+if __name__ == '__main__':
+    patch_gradle()
+    patch_manifest()

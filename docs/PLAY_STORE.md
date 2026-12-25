@@ -83,15 +83,27 @@ KeyStrum is free and open source: github.com/sujanchhetri/keystrum
 | Section | Answer |
 |---|---|
 | Privacy policy | `https://sujan.najusdigital.com/keystrum/privacy.html` |
-| Ads | **No**, the app does not contain ads |
+| Ads | **Yes, my app contains ads** (one optional rewarded ad after being booed off, Google AdMob) |
+| Advertising ID | **Yes**, the app uses the advertising ID → purpose: **Advertising or marketing** (and Analytics, Fraud prevention if offered). The Google Mobile Ads SDK declares the AD_ID permission |
 | App access | **All functionality is available without special access** |
 | Content rating | Fill in the IARC questionnaire: category **Game**. Answer **No** to violence, fear, sexuality, language, drugs, gambling, user interaction/chat, sharing location and digital purchases. Expected rating: Everyone / PEGI 3 |
-| Target audience | **13+** keeps review simplest. If you want to market to younger children, add the under-13 age groups; KeyStrum has no ads or data collection, but Google's Families policy then applies and review is stricter |
-| Data safety | **Does your app collect or share any of the required user data types? No.** Data is stored only on the device (scores and settings) and never sent anywhere, so nothing counts as collected |
+| Target audience | **13–15, 16–17, 18+**. Keep under-13 unticked: with ads, under-13 audiences bring Google's Families policy and stricter ad rules |
+| Data safety | **Yes**, collects and shares data, all through the Google Mobile Ads SDK (rewarded ad). Declare: **Location → Approximate location** (from IP address); **App activity → App interactions**; **App info and performance → Crash logs, Diagnostics**; **Device or other IDs**. For each: collected **and** shared, **processed ephemerally: No**, **required** (users can't turn off collection in the app), purposes **Advertising or marketing, Analytics, Fraud prevention, security and compliance**. Data **encrypted in transit: Yes**. Users can request deletion: **No** (KeyStrum stores nothing; they can reset their advertising ID in Android settings). Scores and settings stay on the device and are not "collected" |
 | Government apps | No |
 | Financial features | None |
 | Health | None |
 | News app | No |
+
+## 4b. AdMob setup
+
+- AdMob → Apps → KeyStrum: once the app is live on Play, **link it to the Play listing** (App settings → link to app store).
+- **app-ads.txt**: put this one line at the root of your developer website and use that site as the **Website** in Play's contact details (Store settings):
+  ```
+  google.com, pub-8791656041929131, DIRECT, f08c47fec0942fa0
+  ```
+  The site must be your own domain root, e.g. `https://sujan.najusdigital.com/app-ads.txt` (itch.io can't host it).
+- **Never tap your own ads.** In AdMob → Settings → **Test devices**, add your phone so it gets test ads instead.
+- The AdMob IDs live in `web/ads.js`; the Android build adds the App ID to the manifest automatically.
 
 ## 5. Closed test (required for new personal accounts)
 

@@ -50,7 +50,7 @@ Every language is one JSON file in [`web/packs/`](web/packs/). **Want your langu
 - **Rhythm-game scoring** — streaks, ×2–×4 multipliers, star power (press **Enter**) for double points.
 - **Results** — WPM, accuracy, star rating, best streak, and the keys you missed most along with the finger that should press them.
 - **On-screen keyboard** that highlights the next key and works with touch.
-- Best scores and settings are saved locally. No account, no tracking ([privacy policy](https://sujan.najusdigital.com/keystrum/privacy.html)).
+- Best scores and settings are saved locally. No account, no tracking ([privacy policy](https://sujan.najusdigital.com/keystrum/privacy.html)). Web and desktop are ad-free; the Android app offers one optional rewarded ad to keep playing after being booed off.
 - Fonts and language packs are bundled, so it works offline.
 
 ## Controls

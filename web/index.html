@@ -125,6 +125,7 @@ textarea{width:100%;min-height:80px;margin-top:8px;border-radius:12px;background
         <div class="lbl" id="rWeakL">Keys to work on</div>
         <div class="weak" id="rWeak"></div>
         <div class="actions">
+          <button class="big hidden" id="adBtn">▶ Watch an ad to keep going</button>
           <button class="big" id="retryBtn">Play again</button>
           <button class="ghost" id="nextBtn">Next lesson ▶</button>
           <button class="ghost" id="rMenuBtn">Menu</button>
@@ -136,6 +137,7 @@ textarea{width:100%;min-height:80px;margin-top:8px;border-radius:12px;background
 </div>
 
 <script src="core.js"></script>
+<script src="ads.js"></script>
 <script>
 {
 const KS=window.KSCore;
@@ -402,7 +404,25 @@ function finish(failed){
  $('rWeakL').classList.toggle('hidden',!weak.length);
  $('rWeak').innerHTML=weak.map(([id,c])=>{const s=KS.stroke(id);const lab=id===' '?'space':KS.show(cp.label[id]||id);
   return `<span style="--c:${laneColor(s.lane)}">${esc(lab)} ×${c} <small>${s.lane<0?'thumb':FINGERS[s.lane].n}${s.sh?' + Shift':''}</small></span>`}).join('');
+ const adBtn=$('adBtn');adBtn.disabled=false;adBtn.textContent='▶ Watch an ad to keep going';
+ adBtn.classList.toggle('hidden',!(failed&&!G.continued&&G.idx<G.notes.length&&window.KSAds&&KSAds.canOffer()));
  $('results').classList.remove('hidden');updateNextKey();
+}
+/* Rewarded continue: only after the ad SDK confirms the player watched the ad */
+$('adBtn').onclick=async()=>{
+ const b=$('adBtn');if(!G||b.disabled)return;
+ b.disabled=true;b.textContent='Loading ad…';
+ const got=await KSAds.showRewarded();
+ if(got)continueRun();else{b.textContent='No reward this time';setTimeout(()=>b.classList.add('hidden'),1500)}
+};
+function continueRun(){
+ if(!G||!G.over)return;
+ const n=G.notes[G.idx];if(!n){toMenu();return}
+ const shift=G.time+2.2-n.t; // next note arrives ~2 s after resuming
+ if(shift>0)for(let i=G.idx;i<G.notes.length;i++)G.notes[i].t+=shift;
+ G.over=false;G.continued=true;G.health=.5;G.combo=0;
+ $('results').classList.add('hidden');$('pauseBtn').classList.remove('hidden');
+ state='play';pop('Keep going!','#7df9ff',-1);updateNextKey();
 }
 
 addEventListener('keydown',e=>{

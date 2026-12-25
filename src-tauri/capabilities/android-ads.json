@@ -1,0 +1,8 @@
+{
+  "$schema": "../gen/schemas/mobile-schema.json",
+  "identifier": "android-ads",
+  "description": "Rewarded AdMob ads in the Android app only",
+  "platforms": ["android"],
+  "windows": ["main"],
+  "permissions": ["core:default", "ad2mob:default"]
+}
