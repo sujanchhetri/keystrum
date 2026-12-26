@@ -8,6 +8,7 @@ Safe to run more than once."""
 import re
 
 GRADLE = 'src-tauri/gen/android/app/build.gradle.kts'
+KEEP_RULES = 'src-tauri/gen/android/app/keystrum-keep.pro'
 MANIFEST = 'src-tauri/gen/android/app/src/main/AndroidManifest.xml'
 
 SIGNING = '''    signingConfigs {
@@ -32,11 +33,27 @@ def patch_gradle():
         assert s.count('getByName("release") {') == 1, 'unexpected template: release block'
         s = s.replace('getByName("release") {',
                       'getByName("release") {\n            signingConfig = signingConfigs.getByName("release")', 1)
+    assert '**/*.pro' in s, 'template no longer includes app/*.pro files; add keystrum-keep.pro to proguardFiles'
     # Google Play needs target API 36+ for new apps; the template targets 37. Never go below 36.
     m = re.search(r'targetSdk = (\d+)', s)
     assert m and int(m.group(1)) >= 36, f'targetSdk too low: {m.group(1) if m else None}'
     open(GRADLE, 'w').write(s)
     print('gradle: release signing ready, targetSdk', m.group(1))
+
+
+def write_keep_rules():
+    """Release builds shrink code with R8. Google's ads SDK pulls in WorkManager, whose Room
+    database class (WorkDatabase_Impl) is created by name through reflection; if R8 strips or
+    renames it the app crashes at launch. The app's Gradle config includes every *.pro file
+    in the app folder, so these rules apply automatically."""
+    open(KEEP_RULES, 'w').write('''# KeyStrum: keep classes that are created by reflection at runtime
+-keep class * extends androidx.room.RoomDatabase { <init>(); }
+-keep class androidx.work.impl.WorkDatabase_Impl { *; }
+-keep class androidx.work.** { *; }
+-keep class androidx.startup.** { *; }
+-keep class * implements androidx.startup.Initializer { <init>(); }
+''')
+    print('r8: keep rules written to', KEEP_RULES)
 
 
 def patch_manifest():
@@ -52,4 +69,5 @@ def patch_manifest():
 
 if __name__ == '__main__':
     patch_gradle()
+    write_keep_rules()
     patch_manifest()

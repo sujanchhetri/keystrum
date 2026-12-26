@@ -1,6 +1,6 @@
 [package]
 name = "keystrum"
-version = "1.2.0"
+version = "1.2.1"
 description = "KeyStrum — a typing tutor played like a rhythm game"
 authors = ["Sujan Chhetri"]
 license = "MIT"
