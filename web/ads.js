@@ -32,25 +32,26 @@ window.KS_ADS = {
     finally { loading = false; }
   }
 
+  // Resolves with the promise's value, or with `fallback` after `ms` if it hasn't settled
+  const within = (promise, ms, fallback) => Promise.race([promise, new Promise(r => setTimeout(() => r(fallback), ms))]);
+
   async function init() {
     if (!isAndroidApp) { setStatus(status); return; }
     try {
-      setStatus('initialising' + (testMode ? ' (test ads)' : ''));
-      // Runs Google's consent form first where the law requires it (EEA, UK, Switzerland)
-      const opts = { androidAppId: KS_ADS.androidAppId, isTesting: testMode, automaticallyRequestConsent: true, debug: true };
-      let r;
-      try { r = await call('initialize', { options: opts }); }
-      catch (e) {
-        // The consent step fails until a GDPR message is published in AdMob (Privacy & messaging).
-        // Don't let that block ads for everyone: start without the automatic consent flow.
-        if (!/consent/i.test(errText(e))) throw e;
-        setStatus('consent form unavailable (' + errText(e).slice(0, 80) + '…), continuing');
-        r = await call('initialize', { options: Object.assign({}, opts, { automaticallyRequestConsent: false }) });
-      }
-      setStatus('initialised, consent: ' + ((r && r.consentStatus) || 'n/a'));
+      setStatus('checking consent' + (testMode ? ' (test ads)' : ''));
+      // 1. Google's consent form (shown only where the law requires it). On some devices this
+      //    never reports back, so it gets at most 6 s and never blocks ads.
+      const consent = await within(call('request_consent').then(r => (r && r.status) || 'ok', e => 'unavailable: ' + errText(e).slice(0, 60)), 6000, 'timed out');
+      setStatus('consent ' + consent + ' · starting ads');
+      // 2. Start the ads SDK without the plugin's built-in consent step (done above). The plugin
+      //    marks itself ready as soon as this starts, so loading can go ahead even if it is slow.
+      const opts = { androidAppId: KS_ADS.androidAppId, isTesting: testMode, automaticallyRequestConsent: false, debug: true };
+      const init = await within(call('initialize', { options: opts }).then(() => 'ok', e => 'failed: ' + errText(e)), 8000, 'slow');
+      if (init.startsWith('failed')) throw new Error(init);
       await call('configure', { options: { adUnitIds: { rewarded: unitId } } });
       await T.core.addPluginListener('ad2mob', 'admob://rewarded-earned', () => { earned = true; console.log('KSADS reward earned'); });
       ok = true;
+      setStatus('ads started (' + init + ')');
       load();
     } catch (e) { setStatus('setup failed: ' + errText(e)); }
   }

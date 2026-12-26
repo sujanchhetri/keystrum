@@ -1,6 +1,6 @@
 {
   "name": "keystrum",
-  "version": "1.2.3",
+  "version": "1.2.4",
   "private": true,
   "description": "KeyStrum — a typing tutor played like a rhythm game",
   "scripts": {
