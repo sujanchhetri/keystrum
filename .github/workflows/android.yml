@@ -6,7 +6,7 @@ name: Build Android app (Google Play)
 on:
   push:
     branches: [main]
-    paths: ['src-tauri/tauri.conf.json']
+    paths: ['src-tauri/tauri.conf.json', '.github/workflows/android.yml']
   workflow_dispatch:
 
 permissions:
@@ -15,6 +15,8 @@ permissions:
 jobs:
   android:
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.out.outputs.version }}
     steps:
       - uses: actions/checkout@v4
 
@@ -88,3 +90,67 @@ jobs:
       - name: Clean up signing files
         if: always()
         run: rm -f "$RUNNER_TEMP/upload.jks" src-tauri/gen/android/keystore.properties
+
+  # Installs the built app on an Android emulator, launches it and checks it stays running.
+  # Any crash is written to the run summary and as an annotation.
+  smoke-test:
+    needs: android
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: KeyStrum-${{ needs.android.outputs.version }}-android-aab
+          path: aab
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Make an installable APK from the bundle
+        run: |
+          curl -sSL -o bundletool.jar https://github.com/google/bundletool/releases/download/1.17.2/bundletool-all-1.17.2.jar
+          keytool -genkeypair -keystore test.jks -storepass android -keypass android -alias test -keyalg RSA -keysize 2048 -validity 30 -dname "CN=Test" > /dev/null 2>&1
+          java -jar bundletool.jar build-apks --bundle="$(ls aab/*.aab)" --output=app.apks --mode=universal \
+            --ks=test.jks --ks-pass=pass:android --ks-key-alias=test --key-pass=pass:android
+          unzip -o -q app.apks universal.apk && ls -la universal.apk
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Launch on emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          script: |
+            adb install -r universal.apk
+            adb logcat -c
+            adb shell monkey -p com.sujanchhetri.keystrum -c android.intent.category.LAUNCHER 1
+            sleep 30
+            adb logcat -d -v brief > logcat.txt
+            (adb shell pidof com.sujanchhetri.keystrum && echo RUNNING > status.txt) || echo CRASHED > status.txt
+
+      - name: Report
+        if: always()
+        run: |
+          STATUS=$(cat status.txt 2>/dev/null || echo UNKNOWN)
+          { echo "## Android smoke test: $STATUS"; echo '```'; \
+            grep -E -A45 "FATAL EXCEPTION|panicked|RustStdoutStderr|AndroidRuntime" logcat.txt | head -150; echo '```'; } >> "$GITHUB_STEP_SUMMARY" || true
+          CRASH=$(grep -E -A30 "FATAL EXCEPTION|panicked" logcat.txt | head -40 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
+          if [ -n "$CRASH" ]; then echo "::error title=App crashed on launch::$CRASH"; fi
+          echo "::notice title=Smoke test::$STATUS"
+          [ "$STATUS" = "RUNNING" ]
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: android-logcat
+          path: logcat.txt
+          retention-days: 14
