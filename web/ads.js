@@ -37,7 +37,16 @@ window.KS_ADS = {
     try {
       setStatus('initialising' + (testMode ? ' (test ads)' : ''));
       // Runs Google's consent form first where the law requires it (EEA, UK, Switzerland)
-      const r = await call('initialize', { options: { androidAppId: KS_ADS.androidAppId, isTesting: testMode, automaticallyRequestConsent: true, debug: true } });
+      const opts = { androidAppId: KS_ADS.androidAppId, isTesting: testMode, automaticallyRequestConsent: true, debug: true };
+      let r;
+      try { r = await call('initialize', { options: opts }); }
+      catch (e) {
+        // The consent step fails until a GDPR message is published in AdMob (Privacy & messaging).
+        // Don't let that block ads for everyone: start without the automatic consent flow.
+        if (!/consent/i.test(errText(e))) throw e;
+        setStatus('consent form unavailable (' + errText(e).slice(0, 80) + '…), continuing');
+        r = await call('initialize', { options: Object.assign({}, opts, { automaticallyRequestConsent: false }) });
+      }
       setStatus('initialised, consent: ' + ((r && r.consentStatus) || 'n/a'));
       await call('configure', { options: { adUnitIds: { rewarded: unitId } } });
       await T.core.addPluginListener('ad2mob', 'admob://rewarded-earned', () => { earned = true; console.log('KSADS reward earned'); });
