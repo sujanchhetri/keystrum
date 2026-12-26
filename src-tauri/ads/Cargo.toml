@@ -1,0 +1,14 @@
+[package]
+name = "keystrum-ads"
+version = "0.1.0"
+description = "One optional rewarded ad for the KeyStrum Android app. No other build includes it"
+edition = "2021"
+rust-version = "1.77.2"
+links = "keystrum-ads"
+
+[build-dependencies]
+tauri-plugin = { version = "2", features = ["build"] }
+
+[dependencies]
+tauri = "2"
+serde = { version = "1", features = ["derive"] }

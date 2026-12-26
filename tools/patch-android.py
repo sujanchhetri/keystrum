@@ -3,7 +3,7 @@ Run after init: python3 tools/patch-android.py
 
 1. Adds release signing. Details come from src-tauri/gen/android/keystore.properties,
    which CI writes from GitHub secrets.
-2. Adds the AdMob App ID to the Android manifest, read from web/ads.js (the single source).
+2. Writes R8 keep rules (the ads plugin also ships its own).
 Safe to run more than once."""
 import re
 
@@ -56,18 +56,8 @@ def write_keep_rules():
     print('r8: keep rules written to', KEEP_RULES)
 
 
-def patch_manifest():
-    app_id = re.search(r"androidAppId:\s*'(ca-app-pub-\d+~\d+)'", open('web/ads.js').read()).group(1)
-    mf = open(MANIFEST).read()
-    if 'com.google.android.gms.ads.APPLICATION_ID' not in mf:
-        assert mf.count('</application>') == 1, 'unexpected manifest'
-        mf = mf.replace('</application>',
-                        f'    <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="{app_id}" />\n    </application>')
-        open(MANIFEST, 'w').write(mf)
-    print('manifest: AdMob App ID', app_id)
-
 
 if __name__ == '__main__':
     patch_gradle()
     write_keep_rules()
-    patch_manifest()
+    # The AdMob App ID now comes from src-tauri/ads/android (manifest placeholder), so no manifest patch.

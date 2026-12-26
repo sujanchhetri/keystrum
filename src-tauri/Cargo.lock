@@ -1517,11 +1517,20 @@ dependencies = [
 
 [[package]]
 name = "keystrum"
-version = "1.2.1"
+version = "1.3.0"
 dependencies = [
+ "keystrum-ads",
  "tauri",
  "tauri-build",
- "tauri-plugin-ad2mob",
+]
+
+[[package]]
+name = "keystrum-ads"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "tauri",
+ "tauri-plugin",
 ]
 
 [[package]]
@@ -2877,20 +2886,6 @@ dependencies = [
  "serde_json",
  "tauri-utils",
  "walkdir",
-]
-
-[[package]]
-name = "tauri-plugin-ad2mob"
-version = "0.2.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ba31f4eb7b97f2ff262e48b6c41b78e7a2cc8113e95fa937886d7dc5c9ebd219"
-dependencies = [
- "log",
- "serde",
- "serde_json",
- "tauri",
- "tauri-plugin",
- "thiserror 2.0.21",
 ]
 
 [[package]]

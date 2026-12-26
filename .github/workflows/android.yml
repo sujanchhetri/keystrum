@@ -77,6 +77,10 @@ jobs:
         run: |
           VERSION=$(node -p "require('./src-tauri/tauri.conf.json').version")
           AAB=$(find src-tauri/gen/android/app/build/outputs/bundle -name '*.aab' | head -1)
+          # The ads plugin must really be inside the bundle
+          unzip -p "$AAB" '*.dex' | grep -qa 'com/sujanchhetri/keystrum/ads/AdsPlugin' || { echo "::error::The bundle has no KeyStrum ads plugin"; exit 1; }
+          unzip -p "$AAB" '*.dex' | grep -qa 'com/google/android/gms/ads' || { echo "::error::The bundle has no ads SDK"; exit 1; }
+          unzip -p "$AAB" base/manifest/AndroidManifest.xml | grep -qa 'gms.ads.APPLICATION_ID' || { echo "::error::The AdMob App ID is missing from the manifest"; exit 1; }
           mkdir -p dist && cp "$AAB" "dist/KeyStrum-$VERSION.aab"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           ls -la dist
@@ -146,9 +150,9 @@ jobs:
           CRASH=$(grep -E -A30 "FATAL EXCEPTION|panicked" logcat.txt | head -40 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
           if [ -n "$CRASH" ]; then echo "::error title=App crashed on launch::$CRASH"; fi
           echo "::notice title=Smoke test::$STATUS"
-          ADS=$(grep -E "KSADS|TauriAdmob|Ads  |MobileAds|admob" logcat.txt | grep -v "^D/CompatibilityChange" | head -40 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
+          ADS=$(grep -E "KSADS|KeyStrumAds|Ads  |MobileAds" logcat.txt | grep -v "^D/CompatibilityChange" | head -40 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
           echo "::notice title=Ads log::${ADS:-no ad log lines found}"
-          { echo "### Ads log"; echo '```'; grep -E "KSADS|TauriAdmob|MobileAds|admob" logcat.txt | head -80; echo '```'; } >> "$GITHUB_STEP_SUMMARY" || true
+          { echo "### Ads log"; echo '```'; grep -E "KSADS|KeyStrumAds|MobileAds" logcat.txt | head -80; echo '```'; } >> "$GITHUB_STEP_SUMMARY" || true
           [ "$STATUS" = "RUNNING" ]
 
       - uses: actions/upload-artifact@v4

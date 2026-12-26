@@ -1,6 +1,6 @@
 [package]
 name = "keystrum"
-version = "1.2.4"
+version = "1.3.0"
 description = "KeyStrum — a typing tutor played like a rhythm game"
 authors = ["Sujan Chhetri"]
 license = "MIT"
@@ -16,9 +16,9 @@ tauri-build = { version = "2", features = [] }
 [dependencies]
 tauri = { version = "2", features = [] }
 
-# AdMob rewarded ads — Android build only (web and desktop stay ad-free)
+# One optional rewarded ad — Android build only (web and desktop stay ad-free). Same design as Namlo.
 [target.'cfg(target_os = "android")'.dependencies]
-tauri-plugin-ad2mob = "0.2.1"
+keystrum-ads = { path = "ads" }
 
 [profile.release]
 codegen-units = 1
