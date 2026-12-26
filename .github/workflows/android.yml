@@ -133,7 +133,7 @@ jobs:
             adb install -r universal.apk
             adb logcat -c
             adb shell monkey -p com.sujanchhetri.keystrum -c android.intent.category.LAUNCHER 1
-            sleep 30
+            sleep 60
             adb logcat -d -v brief > logcat.txt
             (adb shell pidof com.sujanchhetri.keystrum && echo RUNNING > status.txt) || echo CRASHED > status.txt
 
@@ -146,6 +146,9 @@ jobs:
           CRASH=$(grep -E -A30 "FATAL EXCEPTION|panicked" logcat.txt | head -40 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
           if [ -n "$CRASH" ]; then echo "::error title=App crashed on launch::$CRASH"; fi
           echo "::notice title=Smoke test::$STATUS"
+          ADS=$(grep -E "KSADS|TauriAdmob|Ads  |MobileAds|admob" logcat.txt | grep -v "^D/CompatibilityChange" | head -40 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
+          echo "::notice title=Ads log::${ADS:-no ad log lines found}"
+          { echo "### Ads log"; echo '```'; grep -E "KSADS|TauriAdmob|MobileAds|admob" logcat.txt | head -80; echo '```'; } >> "$GITHUB_STEP_SUMMARY" || true
           [ "$STATUS" = "RUNNING" ]
 
       - uses: actions/upload-artifact@v4

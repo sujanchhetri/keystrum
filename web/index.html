@@ -103,6 +103,7 @@ textarea{width:100%;min-height:80px;margin-top:8px;border-radius:12px;background
           <button class="ghost" id="soundBtn"></button>
           <span class="hint">Enter to start · Esc to pause · Enter in game fires star power</span>
         </div>
+        <p class="note hidden" id="adStatus"></p>
       </div>
     </div>
 
@@ -267,6 +268,10 @@ $('menuBtn').onclick=$('rMenuBtn').onclick=()=>toMenu();
 $('retryBtn').onclick=()=>start();
 $('nextBtn').onclick=()=>{sel.lesson=(sel.lesson+1)%(LESSONS.length-1);saveSel();start()};
 $('pauseBtn').onclick=()=>setPause(true);
+/* Test ads mode: tap the title 7 times (Android app) */
+{let taps=0,tm=0;document.querySelector('#menu h1').addEventListener('click',()=>{clearTimeout(tm);tm=setTimeout(()=>taps=0,2500);if(++taps>=7&&window.KSAds){taps=0;KSAds.toggleTestMode()}})}
+function showAdStatus(){const el=$('adStatus');if(!window.KSAds)return;const st=KSAds.status();const show=KSAds.testMode;el.classList.toggle('hidden',!show);el.innerHTML=show?'<b>Test ads mode</b> · ads: '+esc(st)+' · tap the title 7 times to turn off':''}
+if(window.KSAds){KSAds.onStatus(showAdStatus);showAdStatus()}
 $('starBtn').onclick=()=>fireStar();
 
 /* ---------- audio ---------- */
