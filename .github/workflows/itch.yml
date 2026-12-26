@@ -1,0 +1,102 @@
+name: Publish to itch.io
+
+# Pushes each new version to itch.io with butler: the web build (played in the browser)
+# and the Windows, macOS and Linux installers from the matching GitHub release.
+# Runs after "Release desktop apps" finishes, or manually from the Actions tab.
+# Needs the repository secret BUTLER_API_KEY (itch.io → Settings → API keys).
+on:
+  workflow_run:
+    workflows: ['Release desktop apps']
+    types: [completed]
+  push:
+    branches: [main]
+    paths: ['.github/workflows/itch.yml']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to publish, e.g. 1.2.1 (blank = the version in tauri.conf.json)'
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: itch
+  cancel-in-progress: false
+
+env:
+  ITCH_GAME: sujanchhetri/keystrum
+
+jobs:
+  publish:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion != 'cancelled'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - name: Check the butler API key
+        env:
+          BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+        run: |
+          if [ -z "$BUTLER_API_KEY" ]; then
+            echo "::error::Add the BUTLER_API_KEY repository secret (Settings → Secrets and variables → Actions)."
+            exit 1
+          fi
+
+      - name: Work out the version
+        id: v
+        run: |
+          V="${{ github.event.inputs.version }}"
+          [ -z "$V" ] && V=$(node -p "require('./src-tauri/tauri.conf.json').version")
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+          echo "Publishing KeyStrum $V to itch.io"
+
+      - name: Download the installers from the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          V: ${{ steps.v.outputs.version }}
+        run: |
+          mkdir -p dist
+          if ! gh release view "v$V" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            echo "::warning::No GitHub release v$V yet; only the web build will be published."
+            exit 0
+          fi
+          for p in "KeyStrum_${V}_x64-setup.exe" "KeyStrum_${V}_aarch64.dmg" "KeyStrum_${V}_x64.dmg" "KeyStrum_${V}_amd64.AppImage"; do
+            gh release download "v$V" --repo "$GITHUB_REPOSITORY" --pattern "$p" --dir dist --clobber \
+              || echo "::warning::$p is not in release v$V; that channel is skipped this time."
+          done
+          ls -la dist
+
+      - name: Install butler
+        run: |
+          curl -sSL -o butler.zip https://broth.itch.zone/butler/linux-amd64/LATEST/archive/default
+          unzip -q butler.zip -d butler && chmod +x butler/butler
+          echo "$PWD/butler" >> "$GITHUB_PATH"
+          ./butler/butler -V
+
+      - name: Push to itch.io
+        env:
+          BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+          V: ${{ steps.v.outputs.version }}
+        run: |
+          push() {  # push <file or folder> <channel>
+            if [ -e "$1" ]; then
+              butler push "$1" "$ITCH_GAME:$2" --userversion "$V"
+              echo "- **$2**: pushed $(basename "$1")" >> "$GITHUB_STEP_SUMMARY"
+            else
+              echo "- **$2**: skipped (no file)" >> "$GITHUB_STEP_SUMMARY"
+            fi
+          }
+          echo "## itch.io · KeyStrum $V" >> "$GITHUB_STEP_SUMMARY"
+          push web                                  html5
+          push "dist/KeyStrum_${V}_x64-setup.exe"   windows
+          push "dist/KeyStrum_${V}_aarch64.dmg"     mac-apple-silicon
+          push "dist/KeyStrum_${V}_x64.dmg"         mac-intel
+          push "dist/KeyStrum_${V}_amd64.AppImage"  linux
+
+      - name: Show what is on itch.io
+        env:
+          BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+        run: butler status "$ITCH_GAME"

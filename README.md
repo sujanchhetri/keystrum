@@ -96,6 +96,10 @@ Or serve the web version: `npx serve web` (opening the file directly works, but 
 
 ### Release a new version
 
+Bumping the version on `main` now publishes everywhere automatically: GitHub release (desktop installers), Android `.aab` for Google Play, and itch.io via butler (web build + Windows, macOS and Linux). The itch.io step needs the `BUTLER_API_KEY` secret.
+
+#### Manual steps (for reference)
+
 1. Bump `version` in `src-tauri/tauri.conf.json` (and `package.json`, `src-tauri/Cargo.toml`).
 2. Push to `main`. That's it — GitHub Actions notices the new version, builds every platform and publishes a release with the installers. If the version is already released, it skips.
 
